@@ -1,0 +1,9 @@
+title: Collaborative Trusted Camera API
+groupId: "org.ctc"
+artifactId: "collaborative-trusted-camera-api-server"
+packageName: "org.ctc.api"
+artifactVersion: "1.0.0"
+basePackage: "org.ctc.api"
+useTags: true
+useSpringBoot3: true
+delegatePattern: true

@@ -1,0 +1,21 @@
+.purple-200 {
+  background-color: #BB86FC !important;
+}
+
+.brand-logo {
+  white-space: nowrap;
+}
+
+.name-short {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .name-long {
+    display: none;
+  }
+
+  .name-short {
+    display: inline;
+  }
+}

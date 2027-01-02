@@ -1,0 +1,77 @@
+server:
+  port: 19070
+  address: 0.0.0.0
+  forward-headers-strategy: framework
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_URL:${app.api.url}/auth}/realms/cc/protocol/openid-connect/certs
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/cc?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USER:cc}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  flyway:
+    enabled: true
+    clean-disabled: false
+    baseline-on-migrate: true
+
+springdoc:
+  writer-with-default-pretty-printer: true
+  swagger-ui:
+    oauth2-redirect-url: ${app.api.url}/swagger-ui/oauth2-redirect.html
+    path: /swagger-ui.html
+    oauth:
+      client-id: cc
+
+app:
+  api:
+    allowedCorsOriginPatterns: ${app.api.url}
+    url: https://ctc.example.org
+    version: 1.0.0
+  authUrl: ${app.api.url}
+  crashReports:
+    directory: ${CRASH_REPORT_DIR:crash-reports}
+  sync:
+    interval-ms: ${TIME_SYNC_INTERVAL_MS:1000}
+    samples: ${TIME_SYNC_SAMPLES:0}
+    store-all: ${TIME_SYNC_STORE_ALL:false}
+  verifier:
+    witness-selection: ${WITNESS_SELECTION:random}
+    only-selected-witnesses: ${ONLY_SELECTED_WITNESSES:false}
+  crypto:
+    keystore:
+      path: ${KEYSTORE_PATH}
+      password: ${KEYSTORE_PASSWORD}
+      serverAlias: cc-server
+      caAlias: cc-ca
+  attestation:
+    packageName: org.ctc.app
+    # SHA-256 of the certificate that signs the APK
+    signatureDigest: "0000000000000000000000000000000000000000000000000000000000000000"
+    # Only for simulated phones, never set this in production
+    testRoot: ${ATTESTATION_TEST_ROOT:}
+    # Only for measurements, never set this in production
+    allowUnlocked: ${ATTESTATION_ALLOW_UNLOCKED:false}
+    # Only for measurements, never set this in production
+    allowUnattested: ${ATTESTATION_ALLOW_UNATTESTED:false}
+
+polygon:
+  secret-key: ${POLYGON_SECRET_KEY:}

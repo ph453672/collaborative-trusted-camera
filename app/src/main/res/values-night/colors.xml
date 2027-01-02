@@ -1,0 +1,4 @@
+<resources>
+    <color name="permission_granted">#81C784</color>
+    <color name="permission_missing">#EF9A9A</color>
+</resources>

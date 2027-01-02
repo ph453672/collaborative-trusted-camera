@@ -1,0 +1,21 @@
+<div class="container section">
+  <h4>Latest scenes</h4>
+
+  <p *ngIf="failed" class="red-text">The scenes could not be loaded.</p>
+  <p *ngIf="!loading && !failed && !scenes.length">No scenes yet.</p>
+
+  <div class="scenes" *ngIf="loading">
+    <div class="photo skeleton" *ngFor="let _ of [1, 2, 3, 4]"></div>
+  </div>
+
+  <div class="scenes">
+    <a class="scene" *ngFor="let scene of scenes" [routerLink]="['/scene', scene.id]">
+      <div class="photo">
+        <img [src]="ipfsBase + scene.images[0]" [alt]="scene.name" loading="lazy" (error)="image.hidden = true" #image/>
+      </div>
+      <strong class="name">{{ scene.name }}</strong>
+      <span>{{ scene.timestamp | date:'d MMM y, HH:mm' }}</span>
+      <span>{{ scene.images.length }} {{ scene.images.length === 1 ? 'photo' : 'photos' }}</span>
+    </a>
+  </div>
+</div>

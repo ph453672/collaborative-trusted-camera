@@ -1,0 +1,30 @@
+<div class="map-container">
+  <div id="scene-map" style="height: 500px; width: 100%; position: relative;">
+    <div *ngIf="isLoading" class="loading-overlay">
+      <div class="preloader-wrapper active">
+        <div class="spinner-layer spinner-blue-only">
+          <div class="circle-clipper left">
+            <div class="circle"></div>
+          </div>
+          <div class="gap-patch">
+            <div class="circle"></div>
+          </div>
+          <div class="circle-clipper right">
+            <div class="circle"></div>
+          </div>
+        </div>
+      </div>
+      <p class="grey-text text-darken-2">Loading map...</p>
+    </div>
+
+    <div *ngIf="error" class="error-overlay red lighten-5">
+      <i class="material-icons red-text">error</i>
+      <p class="red-text text-darken-2">{{ error }}</p>
+    </div>
+
+    <div *ngIf="!isLoading && !error && markers.length === 0" class="no-images-overlay grey lighten-3">
+      <i class="material-icons grey-text">image_not_supported</i>
+      <p class="grey-text text-darken-1">No photos with coordinates found</p>
+    </div>
+  </div>
+</div>

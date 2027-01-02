@@ -1,0 +1,16 @@
+.info-window-content {
+  max-width: 240px;
+}
+
+.info-window-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.info-window-link {
+  display: inline-block;
+  text-decoration: none;
+}

@@ -1,0 +1,62 @@
+<h2 mat-dialog-title class="dialog-title">Score details</h2>
+
+<mat-dialog-content class="score-dialog-content">
+
+  <div class="overall-score">
+    <div class="score-circle {{ data.grade }}">
+      {{ data.grade }}
+    </div>
+    <div class="overall-info">
+      <span class="overall-percent">{{ data.percent | number:'1.0-0' }}%</span>
+    </div>
+  </div>
+
+  <div class="score-item">
+    <div class="score-label">
+      <span>Photo count</span>
+      <span class="score-value">
+      {{ data.details.images }} {{ data.details.images === 1 ? 'photo' : 'photos' }}
+    </span>
+    </div>
+
+    <mat-progress-bar mode="determinate"
+      color="primary"
+      [value]="data.details.imagePercent">
+    </mat-progress-bar>
+
+    <small class="score-hint">
+      More photos provide more evidence.
+    </small>
+  </div>
+
+  <div class="score-item">
+    <div class="score-label">
+      <span>Synchronization</span>
+      <span class="score-value">{{ (data.details.avgSync * 100) | number:'1.0-0' }}%</span>
+    </div>
+    <mat-progress-bar mode="determinate"
+                      color="accent"
+                      [value]="data.details.avgSync * 100"></mat-progress-bar>
+    <small class="score-hint">
+      Full points within a quarter of a second.
+    </small>
+  </div>
+
+  <div class="score-item">
+    <div class="score-label">
+      <span>Witness count</span>
+      <span class="score-value">{{ (data.details.avgWitness * 100) | number:'1.0-0' }}%</span>
+    </div>
+    <mat-progress-bar mode="determinate"
+                      color="warn"
+                      [value]="data.details.avgWitness * 100"></mat-progress-bar>
+    <small class="score-hint">
+      Many devices were confirmed on site.
+    </small>
+  </div>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-raised-button color="white" mat-dialog-close>Close</button>
+</mat-dialog-actions>

@@ -1,0 +1,653 @@
+openapi: 3.0.3
+info:
+  title: Collaborative Trusted Camera API
+  version: 1.0.0
+  description: API documentation of the Collaborative Trusted Camera (CTC)
+  contact:
+    name: CTC
+    email: ctc@example.org
+
+servers:
+  - url: https://ctc.example.org
+
+security:
+  - cc_auth: []
+
+tags:
+  - name: CA
+  - name: Coordinator
+  - name: Verifier
+  - name: Aggregator
+
+paths:
+  /api/cert:
+    get:
+      operationId: getPublicKey
+      summary: Get certificate
+      tags: [ CA ]
+      security:
+        - cc_auth: [ user ]
+      responses:
+        "200":
+          description: Certificate found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicKeyDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: No certificate available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/cert/challenge:
+    post:
+      operationId: requestPublicKeyChallenge
+      summary: Certificate registration (step 1 of 2)
+      tags: [ CA ]
+      security:
+        - cc_auth: [ user ]
+      responses:
+        "201":
+          description: Challenge created
+          headers:
+            Location:
+              description: URI of the challenge
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicKeyChallengeDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/cert/challenge/submit:
+    post:
+      operationId: submitPublicKeyChallenge
+      summary: Certificate registration (step 2 of 2)
+      tags: [ CA ]
+      security:
+        - cc_auth: [ user ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicKeyChallengeResponseDTO"
+      responses:
+        "200":
+          description: Certificate issued and returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/X509CertificateDTO"
+        "400":
+          description: Invalid signature or expired challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "403":
+          description: Device is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Unknown challenge ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/group:
+    post:
+      operationId: createGroup
+      summary: Create a new group
+      tags: [ Coordinator ]
+      security:
+        - cc_auth: [ user ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGroupDTO"
+      responses:
+        "201":
+          description: Group created
+          headers:
+            Location:
+              description: URI of the created group
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupInfoDTO"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+    get:
+      operationId: getCurrentGroup
+      summary: Get the current group
+      tags: [ Coordinator ]
+      security:
+        - cc_auth: [ user ]
+      responses:
+        "200":
+          description: Current group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupInfoDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Not in a group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/group/{groupId}:
+    post:
+      operationId: joinGroup
+      summary: Join a group
+      tags: [ Coordinator ]
+      security:
+        - cc_auth: [ user ]
+      parameters:
+        - in: path
+          name: groupId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Joined the group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupInfoDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+    get:
+      operationId: getGroupById
+      summary: Get a group
+      tags: [ Coordinator ]
+      security:
+        - cc_auth: [ user ]
+      parameters:
+        - in: path
+          name: groupId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Group details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroupInfoDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/group/leave:
+    delete:
+      operationId: leaveGroup
+      summary: Leave the group
+      tags: [ Coordinator ]
+      security:
+        - cc_auth: [ user ]
+      responses:
+        "204":
+          description: Left the group
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Group not found or not a member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/group/capture:
+    post:
+      operationId: triggerPhoto
+      summary: Trigger a photo on all phones of the group
+      description: Sends the capture command to all connected devices of the group over WebSocket
+      tags: [ Coordinator ]
+      security:
+        - cc_auth: [ user ]
+      responses:
+        "204":
+          description: Trigger sent to all devices
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Group not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/image:
+    post:
+      operationId: uploadImage
+      summary: Upload a photo
+      description: Uploads a photo of a logged-in user
+      tags: [ Aggregator ]
+      security:
+        - cc_auth: [ user ]
+      parameters:
+        - name: sceneId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Scene ID of the photo
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ImageUploadRequestDTO"
+      responses:
+        "200":
+          description: Upload successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageUploadResponseDTO"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "500":
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/location-proof:
+    post:
+      operationId: requestLocationProof
+      summary: Start a location proof
+      description: Starts a location proof.
+      tags: [ Verifier ]
+      security:
+        - cc_auth: [ user ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationProofRequestDTO"
+      responses:
+        "201":
+          description: Location proof registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationProofResponseDTO"
+        "400":
+          description: Not in a group or invalid coordinates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+  /api/location-proof/submit:
+    post:
+      operationId: submitLocationProof
+      summary: Submit location proofs
+      description: Submits encrypted location proofs
+      tags: [ Verifier ]
+      security:
+        - cc_auth: [ user ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EncryptedLocationProofDTO"
+      responses:
+        "200":
+          description: Proof processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResultDTO"
+        "400":
+          description: Invalid submission or missing data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Proof not found or expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+
+components:
+  securitySchemes:
+    cc_auth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://ctc.example.org/auth/realms/cc/protocol/openid-connect/auth
+          tokenUrl: https://ctc.example.org/auth/realms/cc/protocol/openid-connect/token
+          scopes:
+            user: User access
+            admin: Admin access
+
+  schemas:
+    ImageUploadRequestDTO:
+      type: object
+      required: [ file ]
+      properties:
+        file:
+          type: string
+          format: binary
+          description: Image file
+      example:
+        file: "(binary JPEG data)"
+
+    ImageUploadResponseDTO:
+      type: object
+      required: [ accepted ]
+      properties:
+        accepted:
+          type: boolean
+          description: Whether the upload was assigned to the scene
+        reason:
+          type: string
+          nullable: true
+          description: Reason if not accepted
+      example:
+        accepted: false
+        reason: "Invalid scene ID or expired session"
+
+    ErrorResponseDTO:
+      type: object
+      required: [ code, error ]
+      properties:
+        code:
+          type: integer
+          format: int32
+        error:
+          type: string
+      example:
+        code: 400
+        error: "Invalid file format. Only JPEG and PNG are allowed."
+
+    CreateGroupDTO:
+      type: object
+      required: [ name ]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        location:
+          type: object
+          required: [ latitude, longitude ]
+          properties:
+            latitude:
+              type: number
+              format: double
+            longitude:
+              type: number
+              format: double
+      example:
+        name: "Hiking group Alps"
+        description: "Photos of our 2025 Alps tour."
+        location:
+          latitude: 47.59397
+          longitude: 12.98432
+
+    GroupInfoDTO:
+      type: object
+      required: [ id, name, createdBy, createdAt, memberCount ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: integer
+          format: int64
+          description: Unix epoch millis
+        memberCount:
+          type: integer
+          format: int32
+      example:
+        id: "c78ae4ac-b25a-4d2d-b4a6-c2b8fc3a113a"
+        name: "Photo group Berlin"
+        description: "Joint captures in Berlin."
+        createdBy: "f84a3c79-6fda-42e0-9d91-9f1bc0e56f74"
+        createdAt: 1719225600000
+        memberCount: 7
+
+    UpdateGroupDTO:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+      example:
+        name: "Updated group name"
+        description: "New group description"
+
+    PublicKeyDTO:
+      type: object
+      required: [ publicKeyBase64 ]
+      properties:
+        publicKeyBase64:
+          type: string
+          description: Public key
+
+    PublicKeyChallengeDTO:
+      type: object
+      required: [ challengeId, nonce, expiresAt ]
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        nonce:
+          type: string
+          description: Random challenge
+        expiresAt:
+          type: string
+          format: date-time
+          description: Expiry of the challenge
+
+    PublicKeyChallengeResponseDTO:
+      type: object
+      required: [ challengeId, signatureBase64, certificateChain ]
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        signatureBase64:
+          type: string
+          description: Signature of the nonce
+        certificateChain:
+          type: array
+          description: Android key attestation, certificates as Base64 DER, app key first
+          items:
+            type: string
+
+    LocationProofRequestDTO:
+      type: object
+      required: [ lat, lon ]
+      properties:
+        lat:
+          type: number
+          format: double
+          description: Latitude of the location
+        lon:
+          type: number
+          format: double
+          description: Longitude of the location
+      example:
+        lat: 48.137154
+        lon: 11.576124
+
+    LocationProofResponseDTO:
+      type: object
+      required: [ proofId ]
+      properties:
+        proofId:
+          type: string
+          format: uuid
+          description: Unique ID of the started proof
+      example:
+        proofId: "c3f2e760-95a9-420b-a028-0ff8d0457d91"
+
+    EncryptedLocationProofBatchDTO:
+      type: object
+      required: [ proofs ]
+      properties:
+        proofs:
+          type: array
+          description: List of encrypted location proofs
+          items:
+            $ref: "#/components/schemas/EncryptedLocationProofDTO"
+      example:
+        proofs:
+          - proofId: "c3f2e760-95a9-420b-a028-0ff8d0457d91"
+            encryptedData: "MIIEpAIBAAKCAQEAt+3D..."
+
+    EncryptedLocationProofDTO:
+      type: object
+      required: [ proofId, encryptedData ]
+      properties:
+        encryptedData:
+          type: string
+          format: byte
+          description: Base64 encoded encrypted proof
+
+    VerificationResultDTO:
+      type: object
+      required: [ verified, verifiesUntil ]
+      properties:
+        verified:
+          type: boolean
+          description: Whether the user was verified
+        verifiesUntil:
+          type: string
+          format: date-time
+          description: Time until which the verification is valid
+      example:
+        verified: true
+        verifiesUntil: "2025-07-15T10:45:00Z"
+
+    X509CertificateDTO:
+      type: object
+      required: [ certificatePem ]
+      properties:
+        certificatePem:
+          type: string
+          description: PEM encoded X.509 certificate
+      example:
+        certificatePem: |
+          -----BEGIN CERTIFICATE-----
+          MIIBszCCAVmgAwIBAgIUO7z4...
+          -----END CERTIFICATE-----

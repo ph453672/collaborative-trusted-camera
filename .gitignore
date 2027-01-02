@@ -1,0 +1,13 @@
+.env
+/keys/
+/dist/
+/mysql/
+/ipfs/
+/crash-reports/
+*.p12
+.gradle/
+.kotlin/
+.idea/
+build/
+node_modules/
+local.properties

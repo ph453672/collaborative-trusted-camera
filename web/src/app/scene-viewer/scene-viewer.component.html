@@ -1,0 +1,97 @@
+<div class="container section">
+  <h4 *ngIf="resultJson?.sceneData as scene">
+    {{ scene.name }}
+  </h4>
+
+  <p *ngIf="resultJson?.sceneData?.description">
+    <strong>
+      <i class="material-icons" aria-hidden="true" style="vertical-align: middle;">description</i>
+      &nbsp;Description:
+    </strong>
+    {{ resultJson.sceneData.description }}
+  </p>
+
+  <p *ngIf="resultJson?.sceneData?.lat != null && resultJson?.sceneData?.lon != null">
+    <strong>
+      <i class="material-icons" aria-hidden="true" style="vertical-align: middle;">my_location</i>
+      &nbsp;Position:
+    </strong>
+    <span class="mono">{{ resultJson.sceneData.lat }}</span>,
+    <span class="mono">{{ resultJson.sceneData.lon }}</span>
+  </p>
+
+  <p *ngIf="resultJson?.sceneData?.lat != null && resultJson?.sceneData?.lon != null">
+    <strong>
+      <i class="material-icons" aria-hidden="true" style="vertical-align: middle;">place</i>
+      &nbsp;Location:
+    </strong>
+    <ng-container *ngIf="placeName">
+      <span class="place">{{ placeName }}</span>
+    </ng-container>
+  </p>
+
+  <p *ngIf="resultJson?.sceneData?.timestamp">
+    <strong>
+      <i class="material-icons" aria-hidden="true" style="vertical-align: middle;">schedule</i>
+      &nbsp;Time:
+    </strong>
+    {{ resultJson.sceneData?.timestamp | date:'d MMM y, HH:mm:ss.SSS' }}
+  </p>
+
+  <p *ngIf="sceneDetails" (click)="openScoreDetails()" class="score-line">
+    <strong>
+      <i class="material-icons" aria-hidden="true" style="vertical-align: middle;">score</i>
+      &nbsp;Score:
+    </strong>
+    {{ sceneDetails.grade }}
+  </p>
+
+  <div *ngIf="!error">
+    <div class="divider"></div>
+    <h5 class="section">
+      <i class="material-icons" aria-hidden="true" style="vertical-align: middle;">collections</i>
+      &nbsp;Gallery
+    </h5>
+
+    <p *ngIf="!loading && resultJson?.sceneData && !resultJson.sceneData.images?.length" class="red-text">
+      No photos.
+    </p>
+
+    <div class="row" *ngIf="loading && resultJson?.sceneData?.images?.length" style="margin: 0 -4px;">
+      <div class="col s6 m4 l3" *ngFor="let _ of resultJson.sceneData.images" style="padding: 4px;">
+        <div class="image-thumb-skeleton"></div>
+      </div>
+    </div>
+
+    <div class="row" *ngIf="!loading && resultJson?.sceneData?.images?.length" style="margin: 0 -4px;">
+      <div class="col s6 m4 l3" *ngFor="let hash of resultJson.sceneData.images" style="padding: 4px;">
+        <div class="image-thumb-crop">
+          <a [routerLink]="['/scene', resultJson.uuid, 'picture', hash]">
+            <img [src]="ipfsBase + hash" alt="Photo"/>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h5 class="section">
+      <i class="material-icons" aria-hidden="true" style="vertical-align: middle;">map</i>
+      &nbsp;Map
+    </h5>
+    <div class="card z-depth-1">
+      <div class="card-content" style="padding: 0;">
+        <app-scene-map
+          *ngIf="resultJson?.uuid && resultJson?.sceneData?.images"
+          [sceneId]="resultJson.uuid"
+          style="display: block; height: 500px; width: 100%; border-radius: 0 0 4px 4px;"
+        ></app-scene-map>
+      </div>
+    </div>
+  </div>
+
+  <ng-template>
+    <p *ngIf="loading">Loading scene...</p>
+    <p *ngIf="error" class="red-text">{{ error }}</p>
+  </ng-template>
+</div>

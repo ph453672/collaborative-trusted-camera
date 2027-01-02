@@ -1,0 +1,130 @@
+:root{
+  --card-radius: 12px;
+  --shadow-sm: 0 6px 18px rgba(0,0,0,.08);
+  --shadow-lg: 0 10px 28px rgba(0,0,0,.12);
+  --text-strong: rgba(0,0,0,.84);
+  --text-muted: rgba(0,0,0,.72);
+  --text-dim: rgba(0,0,0,.45);
+  --brand: #2196f3;
+  --brand-bg: rgba(33,150,243,.08);
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --text-strong: rgba(255,255,255,.92);
+    --text-muted: rgba(255,255,255,.78);
+    --text-dim: rgba(255,255,255,.56);
+    --brand-bg: rgba(144,202,249,.12);
+  }
+}
+
+.back-link{
+  font-weight: 500;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.back-link:hover{ text-decoration: underline; }
+
+.photo-wrap { position: relative; overflow: visible; width: fit-content; max-width: 100%; }
+.main-photo {
+  border-radius: 8px;
+  max-height: 110vh;
+  object-fit: contain;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.sig-badge{
+  position:absolute; top:12px; right:12px;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:40px; height:40px; padding:0; border-radius:50%; color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.25); background:rgba(0,0,0,.45);
+  backdrop-filter: blur(4px) saturate(140%);
+  border:0; cursor:pointer;
+}
+.sig-badge.ok{ background: rgba(46,125,50,.9); }
+.sig-badge.warn{ background: rgba(211,47,47,.9); }
+.sig-badge .material-icons{ font-size:22px; line-height:1; }
+
+.sig-pop{
+  position:absolute; top:64px; right:12px;
+  width:280px; max-width:calc(100% - 24px); box-sizing:border-box;
+  background:#fff; color:#263238; border-radius: var(--card-radius); padding:10px 12px;
+  box-shadow:0 8px 28px rgba(0,0,0,.25);
+  border:1px solid rgba(0,0,0,.06); z-index:10;
+}
+.sig-pop::after{
+  content:""; position:absolute; top:-7px; right:13px; width:12px; height:12px;
+  background:#fff; border-left:1px solid rgba(0,0,0,.06); border-top:1px solid rgba(0,0,0,.06);
+  transform: rotate(45deg);
+}
+.sig-pop-header{ display:flex; align-items:center; gap:8px; font-size:.95rem; margin-bottom:6px; }
+.sig-pop-header .material-icons{ font-size:18px; }
+.sig-pop-body p{ margin:0; font-size:.9rem; }
+.sig-pop a{ color:#1976d2; text-decoration: underline; cursor:pointer; }
+
+.meta-card{
+  border-radius: var(--card-radius);
+  margin-top:20px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s ease, transform .08s ease;
+}
+
+.meta-title{
+  margin:0;
+  font-weight:600;
+  letter-spacing:.2px;
+}
+
+.meta-list{
+  list-style:none; margin:12px 0 0; padding:0;
+  display:grid; grid-template-columns: 1fr; gap:10px;
+}
+.meta-item{
+  display:grid; grid-template-columns: 28px 1fr auto; align-items:center;
+  gap:12px; padding:8px 0; border-bottom:none;
+}
+.meta-item:last-child{ border-bottom:none; }
+
+.meta-icon{
+  width:28px; height:28px; font-size:20px; line-height:28px; text-align:center;
+  border-radius:8px; background: var(--brand-bg); color: var(--brand);
+}
+
+.meta-label{ font-weight:500; color: var(--text-muted); white-space:nowrap; }
+.meta-value{ justify-self:end; text-align:right; color: var(--text-strong); }
+
+.meta-divider{
+  margin-top:14px; padding-bottom:4px; border-bottom:1px solid #e6d5fe;
+  color:#5b21b6; font-weight:600;
+}
+
+.meta-result{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0; padding:4px 0 8px; }
+.meta-result span{ color: rgba(0,0,0,.72); }
+.meta-result .medium{ color:#5b21b6; }
+.meta-result .bad{ color:#000; font-weight:500; }
+.meta-result .value{ margin-left:auto; }
+.meta-result .phones{ display:flex; margin-left:-4px; align-items:center; font-size:13px; font-weight:500; color:#5b21b6; }
+.meta-result .phones.bad{ color:rgba(0,0,0,.45); }
+.phones .material-icons{ font-size:20px; }
+
+.muted{ color: var(--text-dim); }
+
+.meta-skeleton{ margin-top:12px; }
+.meta-skeleton .line{
+  height:14px; border-radius:6px;
+  background: linear-gradient(90deg, rgba(0,0,0,.06) 25%, rgba(0,0,0,.09) 37%, rgba(0,0,0,.06) 63%);
+  background-size:400% 100%; animation: shimmer 1.2s infinite; margin:10px 0;
+}
+@keyframes shimmer{
+  0%{ background-position: 100% 0; }
+  100%{ background-position: 0 0; }
+}
+
+.custom-shadow {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+}

@@ -1,0 +1,159 @@
+services:
+  ctc-db:
+    image: mysql:8.4
+    container_name: ctc-db
+    mem_limit: 768m
+    restart: unless-stopped
+    command: --performance-schema=OFF --skip-log-bin
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: cc
+      MYSQL_USER: cc
+      MYSQL_PASSWORD: ${API_DB_PASSWORD}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - ./mysql:/var/lib/mysql
+      - ./config/db-init.sh:/docker-entrypoint-initdb.d/keycloak.sh:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+      start_interval: 5s
+
+  ctc-ipfs:
+    image: ipfs/kubo:release
+    container_name: ctc-ipfs
+    mem_limit: 1g
+    restart: unless-stopped
+    user: "${CTC_USER:-1000:1000}"
+    command: daemon --migrate=true
+    environment:
+      IPFS_TELEMETRY: "off"
+      GOMEMLIMIT: 800MiB
+    # Never publish 5001 (upload) or 8080 (gateway)
+    ports:
+      - "4001:4001/tcp"
+    volumes:
+      - ./ipfs:/data/ipfs
+      - ./config/ipfs-init.sh:/container-init.d/settings.sh:ro
+    networks:
+      - ctc-ipfs
+      - ctc-ipfs-public
+
+  ctc-keycloak:
+    build: ./keycloak
+    image: ctc-keycloak
+    container_name: ctc-keycloak
+    mem_limit: 1g
+    restart: unless-stopped
+    depends_on:
+      ctc-db:
+        condition: service_healthy
+    command: start --optimized --import-realm
+    expose:
+      - "8080"
+    environment:
+      KC_DB_URL_HOST: ctc-db
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: https://ctc.example.org/auth
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+    volumes:
+      - ./keycloak/cc-realm.json:/opt/keycloak/data/import/cc-realm.json:ro
+      - ./keys/cc-users-0.json:/opt/keycloak/data/import/cc-users-0.json:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /auth/health/ready HTTP/1.0\\r\\n\\r\\n' >&3; read -r _ code _ <&3; [[ $$code == 200 ]]"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 600s
+      start_interval: 5s
+    networks:
+      - default
+      - ctc-net
+
+  ctc-api:
+    image: eclipse-temurin:21-jre-noble
+    container_name: ctc-api
+    mem_limit: 1g
+    restart: unless-stopped
+    user: "${CTC_USER:-1000:1000}"
+    depends_on:
+      ctc-db:
+        condition: service_healthy
+    command: java -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -jar /app/api.jar
+    expose:
+      - "19070"
+    environment:
+      DB_HOST: ctc-db
+      DB_PASSWORD: ${API_DB_PASSWORD}
+      KEYCLOAK_URL: http://ctc-keycloak:8080/auth
+      IPFS_API_URL: http://ctc-ipfs:5001
+      POLYGON_RPC_URL: ${POLYGON_RPC_URL}
+      POLYGON_SECRET_KEY: ${POLYGON_SECRET_KEY}
+      TIME_SYNC_INTERVAL_MS: ${TIME_SYNC_INTERVAL_MS:-1000}
+      TIME_SYNC_SAMPLES: ${TIME_SYNC_SAMPLES:-0}
+      TIME_SYNC_STORE_ALL: ${TIME_SYNC_STORE_ALL:-false}
+      ATTESTATION_ALLOW_UNLOCKED: ${ATTESTATION_ALLOW_UNLOCKED:-false}
+      ATTESTATION_ALLOW_UNATTESTED: ${ATTESTATION_ALLOW_UNATTESTED:-false}
+      WITNESS_SELECTION: ${WITNESS_SELECTION:-random}
+      ONLY_SELECTED_WITNESSES: ${ONLY_SELECTED_WITNESSES:-true}
+      KEYSTORE_PATH: file:/keys/server.p12
+      KEYSTORE_PASSWORD: ${SERVER_KEYSTORE_PASSWORD}
+      CRASH_REPORT_DIR: /crash-reports
+    volumes:
+      - ./dist/server:/app:ro
+      - ./keys/server.p12:/keys/server.p12:ro
+      - ./crash-reports:/crash-reports
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:19070/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+      start_interval: 5s
+    networks:
+      - default
+      - ctc-ipfs
+      - ctc-net
+
+  ctc-web:
+    image: nginx:alpine
+    container_name: ctc-web
+    mem_limit: 128m
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      POLYGON_RPC_URL: ${POLYGON_RPC_URL}
+      NGINX_ENVSUBST_FILTER: ^POLYGON_RPC_URL$$
+    volumes:
+      - ./config/web.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./dist/viewer:/usr/share/nginx/html/viewer:ro
+      - ./dist/apk:/usr/share/nginx/html/apk:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/viewer/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 5s
+    networks:
+      - ctc-ipfs
+      - ctc-net
+
+networks:
+  ctc-ipfs:
+    name: ctc-ipfs
+    internal: true
+  ctc-ipfs-public:
+    name: ctc-ipfs-public
+  ctc-net:
+    name: ctc-net
+    external: true

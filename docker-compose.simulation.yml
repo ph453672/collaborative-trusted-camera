@@ -1,0 +1,7 @@
+services:
+  ctc-api:
+    environment:
+      ATTESTATION_TEST_ROOT: /simulation/root.pem
+      ONLY_SELECTED_WITNESSES: "false"
+    volumes:
+      - ./keys/simulation/root.pem:/simulation/root.pem:ro

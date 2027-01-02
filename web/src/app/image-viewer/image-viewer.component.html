@@ -1,0 +1,116 @@
+<div class="container section">
+  <div class="row">
+    <div class="col left-align">
+      <a [routerLink]="['/scene', sceneId]" class="back-link">
+        <i class="material-icons left" aria-hidden="true">arrow_back</i>
+        <span>Back to scene</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col s12 m6">
+      <div class="photo-wrap">
+        <img
+          [src]="ipfsBase + imageHash"
+          [alt]="'Photo from IPFS (CID: ' + imageHash + ')'"
+          class="responsive-img main-photo"
+        />
+
+        <button
+          *ngIf="verificationStatus !== undefined"
+          class="sig-badge"
+          [class.ok]="verificationStatus"
+          [class.warn]="!verificationStatus"
+          (click)="toggleSigInfo($event)"
+          type="button"
+          [attr.aria-pressed]="showSigInfo"
+          [attr.aria-label]="verificationStatus ? 'Signature: verified' : 'Signature: not verified'"
+        >
+          <i class="material-icons" aria-hidden="true">{{ verificationStatus ? 'verified' : 'gpp_maybe' }}</i>
+        </button>
+
+        <div
+          *ngIf="showSigInfo"
+          class="sig-pop"
+          (click)="$event.stopPropagation()"
+          role="dialog"
+          aria-modal="false"
+        >
+          <div class="sig-pop-header">
+            <i class="material-icons" aria-hidden="true">{{ verificationStatus ? 'verified' : 'gpp_maybe' }}</i>
+            <strong>{{ verificationStatus ? 'Verified' : 'Not verified' }}</strong>
+          </div>
+          <div class="sig-pop-body">
+            <p *ngIf="verificationStatus; else notok">
+              The photo carries a valid C2PA signature.
+            </p>
+            <ng-template #notok>
+              <p>The photo carries no valid C2PA signature.</p>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col s12 m6">
+      <div class="card-panel meta-card custom-shadow" aria-live="polite" style="margin-top: 0">
+        <h5 class="meta-title">Metadata</h5>
+        <ng-container *ngIf="metadata as m; else metaLoading">
+          <ul class="meta-list">
+            <li class="meta-divider">General</li>
+            <li class="meta-item">
+              <i class="material-icons meta-icon" aria-hidden="true">fingerprint</i>
+              <span class="meta-label">Device ID</span>
+              <span class="meta-value" *ngIf="m.deviceId; else n_a">{{ m.deviceId }}</span>
+            </li>
+            <li class="meta-item" *ngIf="m.system">
+              <i class="material-icons meta-icon" aria-hidden="true">verified_user</i>
+              <span class="meta-label">System</span>
+              <span class="meta-value">{{ m.system }}</span>
+            </li>
+            <li class="meta-item" *ngIf="m.imageServerTime">
+              <i class="material-icons meta-icon" aria-hidden="true">schedule</i>
+              <span class="meta-label">Captured</span>
+              <span class="meta-value">{{ m.imageServerTime | date:'d MMM y, HH:mm:ss.SSS' }}</span>
+            </li>
+
+            <li class="meta-divider">Synchronization</li>
+            <li *ngIf="maxDeviationMs(m) as deviation; else noSync">
+              <ng-container *ngIf="syncResult(deviation) as result">
+                <p class="meta-result"><span>{{ result.label }}</span><span [class]="result.status">{{ result.value }}</span></p>
+                <app-sync-line [class]="result.status" [deviationMs]="m.imageDeltaTime!" [errorMs]="offsetErrorMs(m)!" />
+              </ng-container>
+            </li>
+            <ng-template #noSync><li><em class="muted">n/a</em></li></ng-template>
+
+            <li class="meta-divider">Location</li>
+            <li>
+              <p class="meta-result" *ngIf="nearbyResult(m.witnessCount || 0) as result">
+                <span>{{ result.label }}</span>
+                <span class="value" [class]="result.status">{{ result.value }}</span>
+                <span class="phones" [class]="result.status" aria-hidden="true">
+                  <i class="material-icons" *ngFor="let icon of phoneIcons(m.witnessCount || 0)">{{ icon }}</i>{{ morePhones(m.witnessCount || 0) }}
+                </span>
+              </p>
+              <app-image-map [sceneId]="sceneId" [imageHash]="imageHash" />
+            </li>
+          </ul>
+          <ng-template #n_a><em class="muted">n/a</em></ng-template>
+        </ng-container>
+
+        <ng-template #metaLoading>
+          <div class="meta-skeleton">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+          </div>
+        </ng-template>
+
+        <ng-template #n_a><em class="muted">n/a</em></ng-template>
+      </div>
+    </div>
+  </div>
+</div>

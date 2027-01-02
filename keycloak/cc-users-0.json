@@ -1,0 +1,197 @@
+{
+  "realm": "cc",
+  "users": [
+    {
+      "id": "3abd8499-d24d-431b-b1bd-05e82885cf62",
+      "username": "alice.adams",
+      "firstName": "Alice",
+      "lastName": "Adams",
+      "email": "alice.adams@example.org",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "createdTimestamp": 1767225600000,
+      "enabled": true,
+      "totp": false,
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-cc"
+      ],
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "f85e3339-6794-4f21-a660-9fb96e18885b",
+      "username": "bob.baker",
+      "firstName": "Bob",
+      "lastName": "Baker",
+      "email": "bob.baker@example.org",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "createdTimestamp": 1767225600000,
+      "enabled": true,
+      "totp": false,
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-cc"
+      ],
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "d18adc56-f24b-447f-ad5c-70ea2c8d3f96",
+      "username": "carol.clark",
+      "firstName": "Carol",
+      "lastName": "Clark",
+      "email": "carol.clark@example.org",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "createdTimestamp": 1767225600000,
+      "enabled": true,
+      "totp": false,
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-cc"
+      ],
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "09f6bbc7-58f9-47f8-ab76-20f992d2d6f1",
+      "username": "dave.davis",
+      "firstName": "Dave",
+      "lastName": "Davis",
+      "email": "dave.davis@example.org",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "createdTimestamp": 1767225600000,
+      "enabled": true,
+      "totp": false,
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-cc"
+      ],
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "203bbcba-6e64-4de8-bc80-8b5c80531baa",
+      "username": "erin.evans",
+      "firstName": "Erin",
+      "lastName": "Evans",
+      "email": "erin.evans@example.org",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "createdTimestamp": 1767225600000,
+      "enabled": true,
+      "totp": false,
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-cc"
+      ],
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "600a80c9-7843-463f-b4fa-507dcf952f01",
+      "username": "frank.foster",
+      "firstName": "Frank",
+      "lastName": "Foster",
+      "email": "frank.foster@example.org",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "createdTimestamp": 1767225600000,
+      "enabled": true,
+      "totp": false,
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-cc"
+      ],
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "062b6d63-4561-4999-954d-32f8d6d96809",
+      "username": "grace.green",
+      "firstName": "Grace",
+      "lastName": "Green",
+      "email": "grace.green@example.org",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "createdTimestamp": 1767225600000,
+      "enabled": true,
+      "totp": false,
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-cc"
+      ],
+      "notBefore": 0,
+      "groups": []
+    },
+    {
+      "id": "598cd520-46de-49f7-a561-78ef25154eda",
+      "username": "henry.hill",
+      "firstName": "Henry",
+      "lastName": "Hill",
+      "email": "henry.hill@example.org",
+      "emailVerified": true,
+      "attributes": {
+        "locale": [
+          "en"
+        ]
+      },
+      "createdTimestamp": 1767225600000,
+      "enabled": true,
+      "totp": false,
+      "credentials": [],
+      "disableableCredentialTypes": [],
+      "requiredActions": [],
+      "realmRoles": [
+        "default-roles-cc"
+      ],
+      "notBefore": 0,
+      "groups": []
+    }
+  ]
+}

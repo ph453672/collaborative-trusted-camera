@@ -1,0 +1,14 @@
+:host { display: block; }
+.line { position: relative; height: 18px; }
+.line::before, .line i { content: ''; position: absolute; top: 50%; transform: translateY(-50%); border-radius: 4px; }
+.line::before { left: 0; right: 0; height: 2px; background: #e4e4e4; }
+.line .allowed, .line .target { left: 50%; transform: translate(-50%, -50%); }
+.line .allowed { height: 2px; background: #9a9a9a; }
+.line .target { width: 1.5px; height: 18px; background: rgba(0,0,0,.6); }
+.line .photo {
+  width: var(--width); height: 8px;
+  left: clamp(0%, calc(var(--center) - var(--width) / 2), calc(100% - var(--width)));
+  background: #5b21b6; box-shadow: 0 0 0 2px #fff;
+}
+:host(.medium) .photo { background: #fff; border: 1.5px solid #5b21b6; box-sizing: border-box; }
+:host(.bad) .photo { background: #fff; border: 1.5px solid rgba(0,0,0,.45); box-sizing: border-box; }
