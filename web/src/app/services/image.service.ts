@@ -93,11 +93,14 @@ export class ImageService {
 
   public async verify(
     imageHash: string,
-    rootCertificateHash: string
+    rootCertificateHash: string,
+    sceneId: string
   ): Promise<boolean> {
     try {
       const rootCertificate = await this.loadText(this.getIpfsUrl(rootCertificateHash));
-      return (await this.read(imageHash, rootCertificate)).valid;
+      const { manifests, valid } = await this.read(imageHash, rootCertificate);
+      const signedSceneId = this.firstFromAssertion(manifests, CLIENT_LABELS, ({ data }) => data?.scene_id?.toString());
+      return valid && signedSceneId?.toLowerCase() === sceneId.toLowerCase();
     } catch (error) {
       console.error('Verification failed:', {
         imageHash,

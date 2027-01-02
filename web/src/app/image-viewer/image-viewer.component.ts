@@ -55,7 +55,8 @@ export class ImageViewerComponent implements OnInit {
 
       this.verificationStatus = await this.imageService.verify(
         this.imageHash,
-        sceneData.rootCertificate
+        sceneData.rootCertificate,
+        this.sceneId
       );
 
       this.metadata = await this.imageService.getImageMetadata(this.imageHash);

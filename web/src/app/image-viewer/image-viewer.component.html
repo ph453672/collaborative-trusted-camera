@@ -43,10 +43,10 @@
           </div>
           <div class="sig-pop-body">
             <p *ngIf="verificationStatus; else notok">
-              The photo carries a valid C2PA signature.
+              The photo carries a valid C2PA signature and belongs to this scene.
             </p>
             <ng-template #notok>
-              <p>The photo carries no valid C2PA signature.</p>
+              <p>The photo carries no valid C2PA signature for this scene.</p>
             </ng-template>
           </div>
         </div>
